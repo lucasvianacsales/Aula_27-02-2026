@@ -62,7 +62,7 @@ def main():
         "lucro_venda"
     ]].describe())
 
-    df.to_csv("vendas_tratadas.csv", index=False)
+    df.to_csv("vendas_5000_linhas_tratado.csv", index=False)
 
     return df
 
