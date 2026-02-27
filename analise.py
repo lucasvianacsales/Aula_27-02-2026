@@ -61,23 +61,58 @@ faturamento_por_regiao_df = df.groupby("regiao").agg(
     faturamento_total = ("total_venda", "sum")
 ).reset_index()
 
-fig, axes = plt.subplots(2, 1)
+ranking_clientes_df = (
+    df.groupby("cliente")
+    .agg(
+        faturamento_total=("total_venda", "sum"),
+        qtd_compras=("total_venda", "count")
+    )
+    .reset_index()
+    .sort_values(by="faturamento_total", ascending=False)
+)
 
-axes[0].bar(faturamento_por_categoria_df["categoria"], faturamento_por_categoria_df["faturamento_total"])
-axes[0].set_title("Faturamento por Categoria")
-axes[0].set_xlabel("Categorias")
-axes[0].set_ylabel("Faturamento")
-axes[0].grid(True, axis="y")
+ranking_clientes_df["Ranking"] = range(1, len(ranking_clientes_df) + 1)
 
-axes[1].bar(faturamento_por_regiao_df["regiao"], faturamento_por_regiao_df["faturamento_total"])
-axes[1].set_title("Faturamento por Região")
-axes[1].set_xlabel("Regiões")
-axes[1].set_ylabel("Faturamento")
-axes[1].grid(True)
+aba1, aba2, aba3, aba4 = st.tabs(["Dados", "Categoria", "Região", "Ranking"])
 
+with aba1:
+    st.dataframe(df)
 
-fig.tight_layout()
+with aba2:
+    st.subheader("Faturamento por Categoria")
+    st.dataframe(faturamento_por_categoria_df)
 
-st.pyplot(fig)
+    fig, ax = plt.subplots(figsize=(8, 4))
 
-st.dataframe(df)
+    ax.bar(faturamento_por_categoria_df["categoria"], faturamento_por_categoria_df["faturamento_total"])
+    ax.set_title("Faturamento por Categoria")
+    ax.set_xlabel("Categorias")
+    ax.set_ylabel("Faturamento")
+    ax.grid(True, axis="y")
+
+    fig.tight_layout()
+
+    st.pyplot(fig)
+
+with aba3:
+    st.subheader("Faturamento por Região")
+    st.dataframe(faturamento_por_regiao_df)
+
+    fig, ax = plt.subplots(figsize=(8, 4))
+
+    ax.bar(faturamento_por_regiao_df["regiao"], faturamento_por_regiao_df["faturamento_total"])
+    ax.set_title("Faturamento por Região")
+    ax.set_xlabel("Regiões")
+    ax.set_ylabel("Faturamento")
+    ax.grid(True)
+
+    fig.tight_layout()
+
+    st.pyplot(fig)
+
+with aba4:
+    st.subheader("Top 10 Clientes")
+    st.dataframe(
+        ranking_clientes_df.head(10),
+        use_container_width=True
+    )
